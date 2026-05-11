@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Word Puzzle</title>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial,sans-serif;
+}
+
+body{
+    background:#f2f2f2;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    min-height:100vh;
+}
+
+.container{
+    width:95%;
+    max-width:800px;
+    text-align:center;
+}
+
+.title-box{
+    background:#4a90e2;
+    color:white;
+    padding:20px;
+    font-size:40px;
+    font-weight:bold;
+    border-radius:12px;
+    margin-bottom:20px;
+}
+
+.button-container{
+    display:flex;
+    justify-content:center;
+    gap:15px;
+    margin-bottom:20px;
+}
+
+.start-btn{
+    padding:15px 40px;
+    font-size:20px;
+    border:none;
+    border-radius:10px;
+    background:#27ae60;
+    color:white;
+    cursor:pointer;
+}
+
+.giveup-btn{
+    padding:15px 40px;
+    font-size:20px;
+    border:none;
+    border-radius:10px;
+    background:#e74c3c;
+    color:white;
+    cursor:pointer;
+}
+
+.words-container{
+    display:flex;
+    justify-content:center;
+    flex-wrap:wrap;
+    gap:10px;
+    margin-bottom:20px;
+}
+
+.word-box{
+    background:white;
+    padding:10px 15px;
+    border:2px solid #4a90e2;
+    border-radius:8px;
+    font-weight:bold;
+}
+
+.word-found{
+    opacity:0.3;
+    text-decoration:line-through;
+}
+
+.grid{
+    display:grid;
+    grid-template-columns:repeat(10,1fr);
+    gap:0;
+    width:500px;
+    margin:auto;
+    border:3px solid #222;
+}
+
+.cell{
+    width:50px;
+    height:50px;
+    border:1px solid #999;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background:white;
+    font-size:22px;
+    font-weight:bold;
+    cursor:pointer;
+    user-select:none;
+}
+
+.selected{
+    background:#ffe082 !important;
+}
+
+.found{
+    color:white;
+    border:3px solid black;
+}
+
+.celebration{
+    position:fixed;
+    top:50%;
+    left:50%;
+    transform:translate(-50%,-50%);
+    background:white;
+    padding:40px;
+    border-radius:20px;
+    font-size:40px;
+    font-weight:bold;
+    color:#27ae60;
+    box-shadow:0 0 20px rgba(0,0,0,0.3);
+    display:none;
+    z-index:1000;
+    animation:pop 0.8s infinite alternate;
+}
+
+@keyframes pop{
+    from{
+        transform:translate(-50%,-50%) scale(1);
+    }
+    to{
+        transform:translate(-50%,-50%) scale(1.1);
+    }
+}
+
+@media(max-width:600px){
+
+    .grid{
+        width:320px;
+    }
+
+    .cell{
+        width:32px;
+        height:32px;
+        font-size:18px;
+    }
+
+    .title-box{
+        font-size:28px;
+    }
+
+    .start-btn,
+    .giveup-btn{
+        padding:10px 20px;
+        font-size:16px;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="title-box">WORD PUZZLE</div>
+
+    <div class="button-container">
+
+        <button class="start-btn" id="startBtn" onclick="startGame()">
+            START
+        </button>
+
+        <button class="giveup-btn" onclick="showAnswers()">
+            GIVE UP
+        </button>
+
+    </div>
+
+    <div class="words-container" id="wordsContainer"></div>
+
+    <div class="grid" id="grid"></div>
+
+</div>
+
+<div class="celebration" id="celebration">
+🎉 CONGRATULATIONS 🎉
+</div>
+
+<script>
+
+const allWords = [
+
+
+
+"ace", "act", "add", "aft", "age", "aid", "aim", "air", "ale", "amp", "ant", "ape", "arc", "arm", "ash", "ask", "awe", "axe", "bad", "bag", "ban", "bar", "bat", "bay", "bed", "bee", "beg", "bet", "bid", "big", "bin", "bit", "bog", "box", "boy", "bud", "bug", "bus", "cab", "cap", "car", "cat", "cob", "cod", "cop", "cow", "cry", "cub", "cup", "cut", "dad", "dam", "day", "den", "dew", "dig", "dim", "dip", "dog", "dot", "dry", "dub", "due", "ear", "eat", "eel", "egg", "elf", "elk", "elm", "end", "era", "eve", "eye", "fad", "fan", "far", "fat", "fax", "fed", "fee", "fig", "fin", "fit", "fix", "fly", "fog", "fox", "fun", "fur", "gap", "gas", "gel", "gem", "get", "gig", "god", "gum", "gun", "gut", "guy", "gym", "ham", "hat",
+ "hay", "hem", "hen", "hex", "hip", "hit", "hog", "hop", "hot", "hug", "hut", "ice", "icy", "ink", "inn", "ion", "ivy", "jab", "jam", "jar", "jaw", "jet", "job", "jog", "joy", "jug", "key", "kid", "kin", "kit", "lab", "lap", "law", "leg", "lid", "lip", "log", "lot", "mad", "man", "map", "mat", "mix", "mob", "mud", "mug", "nap", "net", "new", "nil", "nod", "nor", "nut", "oak", "odd", "off", "oil", "old", "one", "orb", "owl", "pad", "pan", "pat", "paw", "peg", "pen", "pet", "pie", "pig", "pin", "pit", "ply", "pod", "pop", "pot", "pro", "pub", "pup", "rag", "ram", "rap", "rat", "raw", "ray", "rib", "rid", "rim", "rip", "rob", "rod", "row", "rub", "rug", "run", "sad", "sap", "sat", "saw", "sea", "set", "sew", "she", "shy", "sip", "sir", "sit", "six", "ski", "sky", "sob", "son", "sow", "soy", "spa", "spy", "sum", "sun", "tag", "tan", "tap", "tar", "tax", "tea", "ten", "the", "tie", "tin", "tip", "toe", "top", "toy", "try", "tub", "urn", "use", "van", "vet", "vow", "wag", "war", "wax", "web", "wet", "who", "wig", "win", "wow", "yak", "yam", "yap", "yaw", "yes", "yew", "yon", "you", "zap", "zen", "zip", "zoo"
+
+
+
+,"able", "acid", "aged", "also", "area", "army", "away", "baby", "back", "bake", "ball", "band", "bank", "base", "bath", "bear", "beat", "been", "beer", "bell", "belt", "best", "bill", "bird", "blow", "blue", "boat", "body", "bond", "bone", "book", "boom", "born", "boss", "both", "bowl", "bulk", "burn", "bush", "busy", "cake", "call", "calm", "came", "camp", "card", "care", "case", "cash", "cast", "cell", "chat", "chip", "city", "club", "coal",
+ "coat", "code", "cold", "come", "cook", "cool", "cope", "copy", "core", "cost", "crew", "crop", "dark", "data", "date", "dawn", "days", "dead", "deal", "dean", "dear", "debt", "deep", "deny", "desk", "dial", "diet", "disk", "does", "done", "door", "down", "draw", "drew", "drop", "drug", "duck", "dust", "duty", "earn", "ease", "east", "easy", "echo", "edge", "else", "envy", "epic", "even", "ever", "evil", "exit", "face", "fact", "fail", "fair", "fall", "fame", "farm", "fast", "fate", "fear", "feed", "feel", "feet", "fell", "felt", "file", "fill", "film", "find", "fine", "fire", "firm", "fish", "five", "flat", "flow", "food", "foot", "ford", "form", "fort", "four", "free", "from", "fuel", "full", "fund", "gain", "game", "gate", "gear", "gene", "gift", "girl", "give", "glad", "goal", "goes", "gold", "golf", "gone", "good", "gray", "grew", "grow", "gulf", "hair", "half", "hall", "hand", "hang", "hard", "harm", "hate", "have", "head", "hear", "heat", "held", "hell", "help", "here", "hero", "high", "hill", "hire", "hold", "hole", "holy", "home", "hope", "host", "hour", "huge", "hung", "hunt", "hurt", "idea", "inch", "into", "iron", "item", "jack", "jane", "jean", "john", "join", "jump", "jury", "just", "keen", "keep", "kent", "kept", "kick", "kill", "kind", "king", "knew", "know", "lack", "lady", "laid", "lake", "land", "lane", "last", "late", "lead", "left", "less", "life", "lift", "like", "line", "link", "list", "live", "load", "loan", "lock", "logo", "long", "look", "lord", "lose", "loss", "lost", "love", "luck", "made", "mail", "main", "make", "male", "many", "mark", "mass", "meal", "mean", "meat", "meet", "menu", "mere", "mike", "mile", "milk", "mind", "mine", "miss", "mode", "moon", "more", "most", "move", "much", "must"
+
+
+
+,"apple", "angel", "award", "beach", "black", "blame", "block", "board", "brain", "bread", "break", "brown", "brush", "build", "buyer", "cable", "carry", "catch", "cause", "chain", "chair", "chart", "chess", "chief", "child", "china", "claim", "class", "clean", "clear", "climb", "clock", "close", "coach", "coast", "count", "court", "cover", "craft", "crash", "cream", 
+"crime", "cross", "crowd", "crown", "curve", "dance", "death", "depth", "doubt", "dozen", "draft", "drama", "dream", "dress", "drink", "drive", "earth", "enemy", "entry", "equal", "error", "event", "faith", "fault", "field", "fight", "final", "floor", "focus", "force", "frame", "fresh", "front", "fruit", "glass", "grant", "grass", "great", "green", "group", "guide", "heart", "horse", "hotel", "house", "human", "image", "index", "joker", "knife", "laugh", "layer", "learn", "light", "liver", "lunch", "magic", "major", "maker", "march", "match", "metal", "model", "money", "motor", "mount", "mouse", "music", "never", "night", "noble", "noise", "north", "novel", "nurse", "ocean", "offer", "often", "olive", "order", "other", "owner", "paint", "panel", "paper", "party", "peace", "phase", "phone", "piano", "piece", "pilot", "pitch", "place", "plain", "plane", "plant", "plate", "point", "pound", "power", "press", "price", "pride", "prime", "print", "prize", "proof", "proud", "queen", "quick", "quiet", "radio", "raise", "range", "rapid", "ratio", "reach", "react", "ready", "refer", "relax", "reply", "right", "rival", "river", "robot", "rough", "round", "route", "royal", "rural", "scale", "scene", "scope", "score", "sense", "serve", "seven", "shade", "shake", "shall", "shape", "share", "sharp", "sheet", "shelf", "shell", "shift", "shine", "shirt", "shock", "shoot", "shore", "short", "shown", "sight", "since", "skill", "sleep", "slice", "slide", "small", "smart", "smile", "smoke", "solid", "solve", "sorry", "sound", "south", "space", "spare", "speak", "speed", "spend", "spice", "spite", "split", "sport", "staff", "stage", "stand", "start", "state", "steam", "steel", "stick", "still", "stock", "stone", "store", "storm", "story", "strip", "study", "stuff", "style", "sugar", "suite", "super", "sweet", "table", "taste", "teach", "teeth", "thank", "their", "theme", "thick", "thing", "think", "third", "those", "three", "throw", "tight", "title", "today", "topic", "total", "touch", "tower", "track", "trade", "train", "treat", "trend", "trial", "trust", "truth", "uncle", "union", "unity", "urban", "usage", "usual", "value", "video", "visit", "voice", "waste", "watch", "water", "wheel", "where", "which", "while", "white", "whole", "woman", "world", "worry", "worth", "would", "write", "wrong", "young", "youth", "zebra"
+
+
+
+,"accept", "across", "action", "active", "advice", "afraid", "almost", "animal", "annual", "answer", "appeal", "artist", "aspect", "attack", "author", "backup", "border", "bottle", "branch", "breath", "bridge", "bright", "broken", "budget", "camera", "cancer", "castle", "casual", "center", "chance", "change", "charge", "choice", "choose", "church", "circle", "client", "closer", "coffee", "column", "combat", "coming", "county", "course", "create", "credit", "danger", "dealer", "debate", "decide", "defeat", "defend", "degree", "demand", "depend", "deputy", "desert", "design", "detail", "doctor", "double", "driven", "driver", "during", "easily", "eating", "editor", "effect", "effort", "empire", "energy", "engine", "enough", "ensure", "entire", "equity", "escape", "estate", "ethics", "exceed", "except", "expand", "expect", "expert", "export", "extend", "fabric", "facing", "factor", "failed", "fairly", "fallen", "family", "famous", "father", "fellow", "female", "finger", "flight", "forest", "formal", "format", "former", "foster", "friend", "future", "garden", "gather", "global", "golden", "ground", "growth", "guilty", "handle", "health", "height", "hidden", "honest", "impact", "injury", "island", "itself", "jacket", "jungle", "junior", "kernel", "kitchen", "ladder", "latest", "lawyer", "leader", "league", "lesson", "letter", "luxury", "mainly", "manage", "master", "memory", "middle", "minute", "mirror", "mobile", "modern", "module", "moment", "mother", "motion", "museum", "mutual", "nation", "native", "nearby", "normal", "notice", "number", "object", "office", "online", "option", "orange", "origin", "output", "parent", "people", "period", "phrase", "planet", "player", "please", "pocket", "police", "prefer", "pretty", "prince", "prison", "profit", "proper", "public", "pursue", "random", "rarely", "reader", "reason", "record", "reduce", "reform", "regard", "region", "relief", "remain", "remote", "repair", "repeat", "report", "result", "retail", "reveal", "review", "reward", "safety", "school", "screen", "search", "season", "second", "secret", "sector", "secure", "select", "senior", "series", "server", "settle", "should", "signal", "silent", "silver", "simple", "single", "smooth", "social", "source", "speech", "spirit", "spread", "spring", "square", "stable", "status", "stream", "street", "stress", "strict", "strike", "string", "strong", "studio", "submit", "sudden", "summer", "supply", "surely", "survey", "switch", "symbol", "system", "talent", "target", "travel", "unique", "update", "useful", "valley", "vision", "volume", "wealth", "winter", "writer", "yellow", "zigzag"
+
+
+
+,"ability", "account", "achieve", "acquire", "address", "advance", "adviser", "against", "airline", "airport", "already", "analyst", "ancient", "another", "anxiety", "anybody", "applied", "arrange", "arrival", "article", "assault", "attempt", "attract", "auction", "average", "balance", "banking", "barrier", "battery", "because", "bedroom", "believe", "beneath", "benefit", "between", "billion", "blanket", "brother", "builder", "cabinet", "caliber", "calling", "capable", "capital", "captain", "careful", "carrier", "central", "century", "certain", "chamber", "channel", "chapter", "charity", "charter", "chicken", "chronic", "circuit", "citizen", "clarify", "classic", "climate", "closely", "collect", "college", "combine", "comfort", "command", "comment", "company", "compare", "compete", "complex", "concept", "concern", "concert", "conduct", "confirm", "connect", "consent", "consist", "contact", "contain", "content", "contest", "context", "control", "convert", "correct", "council", "counsel", "counter", "country", "crucial", "culture", "current", "cutting", "default", "deliver", "density", "deposit", "desktop", "destroy", "develop", "diamond", "digital", "discuss", "disease", "display", "dispute", "distance", "diverse", "drawing", "driving", "dynamic", "eastern", "economy", "edition", "element", "embrace", "emotion", "emperor", "enhance", "episode", "equally", "essence", "evening", "evident", "exactly", "examine", "example", "excited", "exclude", "execute", "exercise", "explore", "express", "extreme", "factory", "faculty", "failure", "fashion", "feature", "federal", "feeling", "fiction", "finance", "finding", "foreign", "forever", "formula", "fortune", "freedom", "gallery", "gateway", "general", "geniusy", "gesture", "greater", "grocery", "harmony", "heading", "healthy", "hearing", "helpful", "highway", "holiday", "housing", "however", "imagine", "improve", "include", "initial", "inquiry", "insight", "install", "instant", "instead", "integer", "intense", "journey", "justice", "kitchen", "knowing", "landing", "largest", "leading", "leather", "library", "limited", "loyalty", "machine", "manager", "maximum", "meaning", "measure", "medical", "meeting", "message", "million", "mineral", "minimal", "minimum", "miracle", "mission", "mistake", "mixture", "monitor", "musical", "mystery", "natural", "network", "nothing", "nuclear", "observe", "offense", "opening", "operate", "opinion", "organic", "outcome", "outside", "overall", "package", "passage", "passion", "payment", "penalty", "percent", "perfect", "perform", "perhaps", "phoenix", "picture", "popular", "portion", "poverty", "precise", "predict", "premier", "premium", "prepare", "present", "prevent", "primary", "printer", "privacy", "problem", "proceed", "process", "produce", "profile", "program", "project", "promise", "promote", "protect", "protein", "provide", "purpose", "quality", "quarter", "railway", "reactor", "reality", "receive", "recover", "reflect", "regular", "related", "release", "remains", "removal", "replace", "request", "reserve", "resolve", "respect", "respond", "restore", "retired", "revenue", "reverse", "routine", "science", "section", "segment", "serious", "service", "session", "several", "shortly", "silence", "society", "special", "station", "storage", "strange", "stretch", "student", "success", "suggest", "support", "supreme", "surface", "teacher", "therapy", "through", "traffic", "typical", "uniform", "variety", "victory", "village", "warning", "weather", "welcome", "welfare", "western", "whereas", "without", "writing", "zealous"
+
+
+
+,"absolute", "academic", "accepted", "accident", "accuracy", "activate", "addition", "adequate", "adjacent", "adoption", "advanced", "advisory", "aircraft", "alliance", "although", "analysis", "announce", "anything", "apparent", "approach", "approval", "argument", "artistic", "assembly", "assuming", "athletic", "attached", "attitude", "audience", "aviation", "backpack", "bachelor", "baseball", "bathroom", "behavior", "birthday", "boundary", "breaking", "business", "calendar", "campaign", "capacity", "casually", "category", "cautious", "cellular", "ceremony", "chairman", "champion", "chemical", "children", "circular", "civilian", "classify", "cleaning", "clinical", "clothing", "collapse", "colonial", "colorful", "combined", "commerce", "complain", "complete", "computer", "conclude", "concrete", "conflict", "confused", "consider", "constant", "consumer", "continue", "contract", "contrast", "convince", "corridor", "coverage", "creative", "criminal", "critical", "crossing", "cultural", "customer", "database", "daughter", "decision", "dedicate", "definite", "delivery", "describe", "designer", "detailed", "dialogue", "director", "disaster", "discover", "distance", "district", "document", "economic", "education", "election", "electric", "elevator", "emphasis", "employee", "engineer", "enormous", "entirely", "entrance", "estimate", "evaluate", "exchange", "exciting", "exercise", "facility", "familiar", "festival", "football", "forecast", "function", "generate", "graphics", "guardian", "guidance", "hardware", "heritage", "hospital", "identity", "incident", "increase", "industry", "informed", "inspired", "instance", "integral", "interact", "interest", "interior", "internet", "interval", "jeweller", "junction", "keyboard", "knowledge", "language", "laughter", "learning", "lifetime", "location", "magazine", "maintain", "material", "medicine", "memorial", "merchant", "midnight", "military", "ministry", "mobility", "mountain", "multiple", "musician", "narrative", "national", "negative", "notebook", "numerous", "operator", "opponent", "ordinary", "original", "painting", "parallel", "passport", "personal", "platform", "pleasant", "pleasure", "politics", "portable", "position", "positive", "possible", "powerful", "practice", "pregnant", "presence", "preserve", "pressure", "previous", "princess", "priority", "probably", "producer", "property", "proposal", "prospect", "protocol", "publicly", "quantity", "question", "railroad", "reaction", "receiver", "recovery", "regional", "register", "relation", "relative", "remember", "republic", "research", "resident", "resource", "response", "romantic", "sandwich", "saturday", "schedule", "security", "separate", "sequence", "shoulder", "solution", "standard", "strength", "strategy", "struggle", "suburban", "suddenly", "suitable", "superior", "surprise", "survival", "teaching", "together", "tomorrow", "training", "transfer", "treasure", "ultimate", "umbrella", "universe", "vacation", "valuable", "vertical", "victoria", "violence", "wireless", "withdraw", "woodland", "workshop", "yourself", "youthful", "zoologic"
+
+];
+
+const gridSize = 10;
+
+let grid = [];
+let chosenWords = [];
+let selectedCells = [];
+let selectedWord = "";
+let foundWords = [];
+let colorIndex = 0;
+let wordPositions = {};
+
+const horizontalDirections = [
+    [0,1],
+    [0,-1]
+];
+
+const verticalDirections = [
+    [1,0],
+    [-1,0]
+];
+
+const diagonalDirections = [
+    [1,1],
+    [-1,-1],
+    [1,-1],
+    [-1,1]
+];
+
+const colors = [
+    "#e74c3c",
+    "#3498db",
+    "#27ae60",
+    "#9b59b6",
+    "#f39c12",
+    "#1abc9c"
+];
+
+function startGame(){
+
+    document.getElementById("grid").innerHTML = "";
+    document.getElementById("wordsContainer").innerHTML = "";
+
+    document.getElementById("startBtn").innerText = "RESTART";
+
+    grid = Array(gridSize)
+    .fill()
+    .map(() => Array(gridSize).fill(""));
+
+    chosenWords = [];
+    selectedCells = [];
+    selectedWord = "";
+    foundWords = [];
+    colorIndex = 0;
+    wordPositions = {};
+
+    let shuffled =
+    [...allWords].sort(() => Math.random() - 0.5);
+
+    for(let i=0;i<6;i++){
+        chosenWords.push(shuffled[i]);
+    }
+
+    displayWords();
+
+    placeAllWords();
+
+    fillRandomLetters();
+
+    drawGrid();
+}
+
+function displayWords(){
+
+    const container =
+    document.getElementById("wordsContainer");
+
+    chosenWords.forEach(word => {
+
+        const div = document.createElement("div");
+
+        div.className = "word-box";
+        div.id = "word-" + word;
+        div.innerText = word;
+
+        container.appendChild(div);
+    });
+}
+
+function placeAllWords(){
+
+    // random order so user cannot guess pattern
+    const types = [
+        "horizontal",
+        "horizontal",
+        "vertical",
+        "vertical",
+        "diagonal",
+        "diagonal"
+    ];
+
+    types.sort(() => Math.random() - 0.5);
+
+    chosenWords.forEach((word,index) => {
+
+        let type = types[index];
+
+        if(type === "horizontal"){
+            placeWord(word,horizontalDirections);
+        }
+
+        else if(type === "vertical"){
+            placeWord(word,verticalDirections);
+        }
+
+        else{
+            placeWord(word,diagonalDirections);
+        }
+    });
+}
+
+function placeWord(word,directions){
+
+    let placed = false;
+    let attempts = 0;
+
+    while(!placed && attempts < 1000){
+
+        attempts++;
+
+        let dir =
+        directions[Math.floor(Math.random()*directions.length)];
+
+        let row =
+        Math.floor(Math.random()*gridSize);
+
+        let col =
+        Math.floor(Math.random()*gridSize);
+
+        let fits = true;
+        let overlapCount = 0;
+        let positions = [];
+
+        for(let i=0;i<word.length;i++){
+
+            let r = row + dir[0]*i;
+            let c = col + dir[1]*i;
+
+            if(
+                r < 0 ||
+                c < 0 ||
+                r >= gridSize ||
+                c >= gridSize
+            ){
+                fits = false;
+                break;
+            }
+
+            if(grid[r][c] !== ""){
+
+                if(grid[r][c] === word[i]){
+
+                    overlapCount++;
+
+                }else{
+
+                    fits = false;
+                    break;
+                }
+            }
+
+            positions.push([r,c]);
+        }
+
+        // only 1 or 2 overlap allowed
+        if(overlapCount > 2){
+            fits = false;
+        }
+
+        if(fits){
+
+            for(let i=0;i<word.length;i++){
+
+                let r = positions[i][0];
+                let c = positions[i][1];
+
+                grid[r][c] = word[i];
+            }
+
+            wordPositions[word] = positions;
+
+            placed = true;
+        }
+    }
+}
+
+function fillRandomLetters(){
+
+    const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+
+    for(let r=0;r<gridSize;r++){
+
+        for(let c=0;c<gridSize;c++){
+
+            if(grid[r][c] === ""){
+
+                grid[r][c] =
+                letters[Math.floor(Math.random()*letters.length)];
+            }
+        }
+    }
+}
+
+function drawGrid(){
+
+    const gridDiv =
+    document.getElementById("grid");
+
+    for(let r=0;r<gridSize;r++){
+
+        for(let c=0;c<gridSize;c++){
+
+            const cell =
+            document.createElement("div");
+
+            cell.className = "cell";
+            cell.innerText = grid[r][c];
+
+            cell.dataset.row = r;
+            cell.dataset.col = c;
+
+            cell.addEventListener("click", () => {
+                selectCell(cell);
+            });
+
+            gridDiv.appendChild(cell);
+        }
+    }
+}
+
+function selectCell(cell){
+
+    if(cell.classList.contains("selected")){
+
+        cell.classList.remove("selected");
+
+        selectedCells =
+        selectedCells.filter(c => c !== cell);
+
+    }else{
+
+        cell.classList.add("selected");
+
+        selectedCells.push(cell);
+    }
+
+    selectedWord =
+    selectedCells.map(c => c.innerText).join("");
+
+    checkWord();
+}
+
+function checkWord(){
+
+    chosenWords.forEach(word => {
+
+        if(foundWords.includes(word)) return;
+
+        const sortedSelected =
+        selectedWord.split("").sort().join("");
+
+        const sortedWord =
+        word.split("").sort().join("");
+
+        if(
+            sortedSelected === sortedWord &&
+            selectedWord.length === word.length
+        ){
+
+            const currentColor = colors[colorIndex];
+
+            colorIndex++;
+
+            selectedCells.forEach(cell => {
+
+                cell.classList.remove("selected");
+
+                cell.classList.add("found");
+
+                cell.style.background = currentColor;
+            });
+
+            document.getElementById("word-" + word)
+            .classList.add("word-found");
+
+            foundWords.push(word);
+
+            selectedCells = [];
+            selectedWord = "";
+
+            if(foundWords.length === 6){
+
+                showCelebration();
+            }
+        }
+    });
+}
+
+function showAnswers(){
+
+    chosenWords.forEach((word,index) => {
+
+        if(foundWords.includes(word)) return;
+
+        const currentColor = colors[index];
+
+        const positions = wordPositions[word];
+
+        positions.forEach(pos => {
+
+            const r = pos[0];
+            const c = pos[1];
+
+            const cell = document.querySelector(
+                `[data-row="${r}"][data-col="${c}"]`
+            );
+
+            cell.classList.add("found");
+
+            cell.style.background = currentColor;
+        });
+
+        document.getElementById("word-" + word)
+        .classList.add("word-found");
+    });
+}
+
+function showCelebration(){
+
+    const celebration =
+    document.getElementById("celebration");
+
+    celebration.style.display = "block";
+
+    setTimeout(() => {
+
+        celebration.style.display = "none";
+
+        startGame();
+
+    },3000);
+}
+
+</script>
+
+</body>
+</html>
